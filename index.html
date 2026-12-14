@@ -98,7 +98,7 @@
     </div>
 
     <!-- ==========================================
-         1. Sidebar (Desktop Only)
+1. Sidebar (Desktop Only)
          ========================================== -->
     <aside class="hidden md:flex flex-col w-[280px] bg-white border-r border-slate-200 shadow-sm z-40 flex-shrink-0">
         <div class="h-20 border-b border-slate-100 flex items-center px-6 gap-3">
@@ -131,7 +131,7 @@
     </aside>
 
     <!-- ==========================================
-         2. Main Application Wrapper
+2. Main Application Wrapper
          ========================================== -->
     <div class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
         
@@ -157,7 +157,7 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
                         <div>
                             <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">รายวิชา / กิจกรรม</label>
-                            <select id="selMainAct" class="w-full border border-slate-200 rounded-xl p-3 text-sm bg-slate-50 outline-none focus:border-secondary transition-all font-medium" onchange="populateDashboardWorkTopics(); validateMainScanForm();"></select>
+                            <select id="selMainAct" class="w-full border border-slate-200 rounded-xl p-3 text-sm bg-slate-50 outline-none focus:border-secondary transition-all font-medium" onchange="autoSelectClassFromAct('selMainAct', 'selMainClass'); populateDashboardWorkTopics(); validateMainScanForm();"></select>
                         </div>
                         <div>
                             <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wide mb-1">ห้องเรียน</label>
@@ -256,7 +256,7 @@
                 <h2 class="text-2xl font-bold text-primary mb-6">เช็คชื่อด้วยมือ <span class="text-sm font-normal text-slate-500 ml-2">(Manual Check)</span></h2>
                 <div class="glass-card mb-6">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div><label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">รายวิชา</label><select id="selActManual" class="w-full border border-slate-200 rounded-xl p-3 text-sm bg-slate-50 outline-none focus:border-orange-400" onchange="loadManualCheckData()"></select></div>
+                        <div><label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">รายวิชา</label><select id="selActManual" class="w-full border border-slate-200 rounded-xl p-3 text-sm bg-slate-50 outline-none focus:border-orange-400" onchange="autoSelectClassFromAct('selActManual', 'selClassManual'); loadManualCheckData();"></select></div>
                         <div><label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">ห้องเรียน</label><select id="selClassManual" class="w-full border border-slate-200 rounded-xl p-3 text-sm bg-slate-50 outline-none focus:border-orange-400" onchange="loadManualCheckData()"></select></div>
                         <div><label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">วันที่สอน</label><input type="date" id="inpDateManual" class="w-full border border-slate-200 rounded-xl p-3 text-sm bg-slate-50 outline-none focus:border-orange-400" onchange="loadManualCheckData()"></div>
                     </div>
@@ -326,7 +326,7 @@
                     <button id="tabRepHealth" onclick="switchReportTab('health')" class="px-6 py-3 font-bold text-sm text-slate-400 border-b-2 border-transparent transition-all whitespace-nowrap"><i class="fas fa-weight-scale mr-1"></i> น้ำหนัก/ส่วนสูง (BMI)</button>
                 </div>
 
-                <!-- พื้นที่รายงาน 1: เวลาเรียน (ของเดิม) -->
+                <!-- พื้นที่รายงาน 1: เวลาเรียน -->
                 <div id="repAttArea">
                     <div class="glass-card mb-6 no-print max-w-4xl">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
@@ -642,7 +642,7 @@
                             </div>
                         </div>
 
-                        <!-- เพิ่มการตั้งค่า Supabase เข้ามา -->
+                        <!-- การตั้งค่า Supabase -->
                         <div class="pt-4 border-t border-slate-100 mt-4">
                             <h3 class="font-bold text-slate-700 text-sm mb-3"><i class="fas fa-database text-emerald-500 mr-2"></i>ตั้งค่าฐานข้อมูล Supabase</h3>
                             <div><label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Supabase Project URL</label><input type="text" id="cfgSupaUrl" class="w-full border border-slate-200 rounded-xl p-3 text-sm bg-slate-50 outline-none mb-3" placeholder="https://xxxx.supabase.co"></div>
@@ -660,7 +660,7 @@
         </main>
         
         <!-- ==========================================
-             3. Bottom Navigation (Mobile Only)
+3. Bottom Navigation (Mobile Only)
              ========================================== -->
         <nav class="md:hidden flex-none bg-white border-t border-slate-200 w-full flex justify-around pb-5 pt-2 z-40 relative px-1 shadow-[0_-10px_20px_rgba(0,0,0,0.03)]">
             <button onclick="navigate('students')" class="nav-bottom-item" data-tab="students"><i class="fas fa-users"></i><span class="text-[9px] font-medium tracking-wide">นักเรียน</span></button>
@@ -678,7 +678,7 @@
         </nav>
 
         <!-- ==========================================
-             4. Overlays & Modals (Z-index 50+)
+4. Overlays & Modals (Z-index 50+)
              ========================================== -->
              
         <div id="mobileMenuOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden" onclick="if(event.target===this) this.classList.add('hidden')">
@@ -781,6 +781,25 @@
         const escapeHTML = (str) => {
             return (str || '').toString().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         };
+
+        // --- เลือกห้องเรียนอัตโนมัติเมื่อเลือกวิชาที่มีระบุห้องในวงเล็บ [ห้อง] ---
+        function autoSelectClassFromAct(actSelectId, classSelectId) {
+            const actEl = document.getElementById(actSelectId);
+            const clsEl = document.getElementById(classSelectId);
+            if (!actEl || !clsEl || !actEl.value) return;
+
+            const selectedText = actEl.options[actEl.selectedIndex].text;
+            const match = selectedText.match(/\[(.*?)\]/);
+            if (match && match[1]) {
+                const targetClass = match[1].trim();
+                for (let i = 0; i < clsEl.options.length; i++) {
+                    if (clsEl.options[i].value === targetClass) {
+                        clsEl.value = targetClass;
+                        break;
+                    }
+                }
+            }
+        }
 
         // --- ระบบคำนวณ BMI อัตโนมัติ ---
         function calculateBMI(weight, heightCm) {
@@ -996,7 +1015,20 @@
             } finally { showLoad(false); }
         }
 
-        function renderAll() { prepDashboardPage(); updateDashboard(); renderActivities(); renderClassesGrid(); renderStudents(); prepQRMakerPage(); prepHealthPage(); prepMilkPage(); }
+        function renderAll() { 
+            prepDashboardPage(); 
+            updateDashboard(); 
+            renderActivities(); 
+            renderClassesGrid(); 
+            renderStudents(); 
+            prepQRMakerPage(); 
+            prepHealthPage(); 
+            prepMilkPage();
+            prepManualCheckPage();
+            prepScorePage();
+            prepGradePage();
+            prepSummaryPage();
+        }
 
         function playSuccessBeep() { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const osc = ctx.createOscillator(); const gainNode = ctx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime); gainNode.gain.setValueAtTime(0.1, ctx.currentTime); osc.connect(gainNode); gainNode.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.1); } catch(e) {} }
         function playErrorBeep() { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const osc = ctx.createOscillator(); const gainNode = ctx.createGain(); osc.type = 'square'; osc.frequency.setValueAtTime(150, ctx.currentTime); gainNode.gain.setValueAtTime(0.1, ctx.currentTime); osc.connect(gainNode); gainNode.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.3); } catch(e) {} }
@@ -1024,9 +1056,16 @@
         }
 
         function prepDashboardPage() {
-            const a = '<option value="">-- เลือกวิชา --</option>' + DB.activities.map(x=>`<option value="${escapeHTML(x.id)}">${escapeHTML(x.name)}</option>`).join('');
-            const c = '<option value="">-- เลือกห้อง --</option>' + DB.classes.map(x=>`<option value="${escapeHTML(String(x.name||'').trim())}">${escapeHTML(String(x.name||'').trim())}</option>`).join('');
-            document.getElementById('selMainAct').innerHTML = a; document.getElementById('selMainClass').innerHTML = c;
+            const actEl = document.getElementById('selMainAct');
+            const clsEl = document.getElementById('selMainClass');
+            const prevAct = actEl.value;
+            const prevCls = clsEl.value;
+
+            actEl.innerHTML = '<option value="">-- เลือกวิชา --</option>' + DB.activities.map(x=>`<option value="${escapeHTML(x.id)}">${escapeHTML(x.name)}</option>`).join('');
+            clsEl.innerHTML = '<option value="">-- เลือกห้อง --</option>' + DB.classes.map(x=>`<option value="${escapeHTML(String(x.name||'').trim())}">${escapeHTML(String(x.name||'').trim())}</option>`).join('');
+            
+            if (prevAct) actEl.value = prevAct;
+            if (prevCls) clsEl.value = prevCls;
             if(!document.getElementById('inpMainDate').value) document.getElementById('inpMainDate').value = new Date().toISOString().split('T')[0];
             switchScanMode(currentScanMode); 
         }
@@ -1192,7 +1231,7 @@
             });
             if(value) {
                 const key = `${value.act}|${value.topic}|${value.cls}`;
-                if(!DB.works[key]) { DB.works[key] = {}; let payload = {}; payload[key] = DB.works[key]; save('works', payload); Swal.fire({toast:true, position:'top', icon:'success', title:'สร้างงานสำเร็จ', timer:1500, showConfirmButton:false}); renderWorkTopics(); if (typeof populateDashboardWorkTopics === 'function') populateDashboardWorkTopics(); } else { Swal.fire('ซ้ำ', 'มีชิ้นงานนี้อยู่แล้ว', 'warning'); }
+                if(!DB.works[key]) { DB.works[key] = {}; let payload = {}; payload[key] = DB.works[key]; await save('works', payload); Swal.fire({toast:true, position:'top', icon:'success', title:'สร้างงานสำเร็จ', timer:1500, showConfirmButton:false}); renderWorkTopics(); if (typeof populateDashboardWorkTopics === 'function') populateDashboardWorkTopics(); } else { Swal.fire('ซ้ำ', 'มีชิ้นงานนี้อยู่แล้ว', 'warning'); }
             }
         }
         async function delWorkTopic(key) {
@@ -1229,7 +1268,7 @@
             if (value && value.trim() !== cls.name) {
                 let d = [...DB.classes];
                 d[idx].name = value.trim();
-                save('classes', d);
+                await save('classes', d);
                 Swal.fire({toast:true, position:'top', icon:'success', title:'แก้ไขชั้นเรียนสำเร็จ', timer:1500, showConfirmButton:false});
             }
         }
@@ -1279,7 +1318,7 @@
                 if (idx > -1) {
                     newData[idx].name = value.name;
                     newData[idx].class = value.class;
-                    save('students', newData);
+                    await save('students', newData);
                     Swal.fire({toast:true, position:'top', icon:'success', title:'แก้ไขสำเร็จ', timer:1500, showConfirmButton:false});
                 }
             }
@@ -1313,9 +1352,13 @@
                 title: 'เพิ่มวิชาเรียนใหม่', html: html, showCancelButton: true, confirmButtonText: 'บันทึก', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#3b82f6',
                 preConfirm: () => { const name = document.getElementById('sw-act-name').value.trim(); const cls = document.getElementById('sw-act-cls').value; if(!name) { Swal.showValidationMessage('กรุณากรอกชื่อวิชา'); return false; } return {name, class: cls}; }
             });
-            if(value) { let finalName = value.class ? `${value.name} [${value.class}]` : value.name; save('activities', [...DB.activities, {id:'a'+Date.now(), name:finalName}]); }
+            if(value) { 
+                let finalName = value.class ? `${value.name} [${value.class}]` : value.name; 
+                await save('activities', [...DB.activities, {id:'a'+Date.now(), name:finalName}]); 
+                Swal.fire({toast:true, position:'top', icon:'success', title:'เพิ่มรายวิชาสำเร็จ', timer:1500, showConfirmButton:false});
+            }
         }
-        async function addClass() { const {value} = await Swal.fire({title:'เพิ่มชั้นเรียน', input:'text', confirmButtonColor: '#0ea5e9'}); if(value) save('classes', [...DB.classes, {id:'c'+Date.now(), name:value}]); }
+        async function addClass() { const {value} = await Swal.fire({title:'เพิ่มชั้นเรียน', input:'text', confirmButtonColor: '#0ea5e9'}); if(value) await save('classes', [...DB.classes, {id:'c'+Date.now(), name:value}]); }
         async function addStudent() {
             const clsOpts = DB.classes.map(c=>`<option value="${escapeHTML(String(c.name||'').trim())}">${escapeHTML(String(c.name||'').trim())}</option>`).join('');
             window.swTab = (t) => {
@@ -1361,10 +1404,24 @@
 
         // --- Manual Check ---
         function prepManualCheckPage() {
-            document.getElementById('selActManual').innerHTML = '<option value="">- เลือกวิชา -</option>' + DB.activities.map(a=>`<option value="${escapeHTML(a.id)}">${escapeHTML(a.name)}</option>`).join('');
-            document.getElementById('selClassManual').innerHTML = '<option value="">- เลือกห้อง -</option>' + DB.classes.map(c=>`<option value="${escapeHTML(String(c.name||'').trim())}">${escapeHTML(String(c.name||'').trim())}</option>`).join('');
+            const actEl = document.getElementById('selActManual');
+            const clsEl = document.getElementById('selClassManual');
+            if(!actEl || !clsEl) return;
+            const prevAct = actEl.value;
+            const prevCls = clsEl.value;
+
+            actEl.innerHTML = '<option value="">- เลือกวิชา -</option>' + DB.activities.map(a=>`<option value="${escapeHTML(a.id)}">${escapeHTML(a.name)}</option>`).join('');
+            clsEl.innerHTML = '<option value="">- เลือกห้อง -</option>' + DB.classes.map(c=>`<option value="${escapeHTML(String(c.name||'').trim())}">${escapeHTML(String(c.name||'').trim())}</option>`).join('');
+            
+            if (prevAct) actEl.value = prevAct;
+            if (prevCls) clsEl.value = prevCls;
             if(!document.getElementById('inpDateManual').value) document.getElementById('inpDateManual').value = new Date().toISOString().split('T')[0];
-            document.getElementById('manualCheckArea').classList.add('hidden');
+            
+            if(actEl.value && clsEl.value && document.getElementById('inpDateManual').value) {
+                loadManualCheckData();
+            } else {
+                document.getElementById('manualCheckArea').classList.add('hidden');
+            }
         }
         function loadManualCheckData() {
             const act=document.getElementById('selActManual').value, cls=document.getElementById('selClassManual').value, dt=document.getElementById('inpDateManual').value;
@@ -1908,7 +1965,7 @@
             document.getElementById('repResultMilk').classList.remove('hidden');
         }
 
-        // --- 🖨️ ฟังก์ชันสั่งพิมพ์รายงาน ปพ.5 และ น้ำหนักส่วนสูง และ ชิ้นงาน และ การดื่มนม ---
+        // --- 🖨️ ฟังก์ชันสั่งพิมพ์รายงาน ---
         function printReport() {
             showLoad(true);
             const repResultNode = document.getElementById('repResult').cloneNode(true);
@@ -2023,7 +2080,6 @@
                     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
                     <style>
                         body { font-family: 'Kanit', sans-serif; background: white; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-                        /* ใช้กระดาษแนวนอน เพราะคอลัมน์อาจจะเยอะ */
                         @page { size: A4 landscape; margin: 10mm; }
                         table { width: 100%; border-collapse: collapse; font-size: 9pt; page-break-inside: auto; }
                         tr { page-break-inside: avoid; page-break-after: auto; }
@@ -2194,13 +2250,12 @@
             setTimeout(() => { stds.forEach((s, i) => { document.getElementById('qr-'+i).innerHTML = ""; new QRCode(document.getElementById('qr-'+i), { text: s.id.toString(), width: 100, height: 100, correctLevel: QRCode.CorrectLevel.M }); }); }, 300);
         }
 
-        // --- 🖨️ ฟังก์ชันสั่งพิมพ์บัตรนักเรียน (หน่วงเวลาให้ CSS ทำงาน) ---
+        // --- 🖨️ ฟังก์ชันสั่งพิมพ์บัตรนักเรียน ---
         function printQRCards() { 
             showLoad(true);
             const container = document.getElementById('cardContainer');
             const clone = container.cloneNode(true);
             
-            // ดึงข้อมูล Canvas แปลงเป็นไฟล์รูปภาพ (เพื่อป้องกันบัตรปริ้นออกมาแล้ว QR Code หาย)
             const originalQrContainers = container.querySelectorAll('.qr-code');
             const clonedQrContainers = clone.querySelectorAll('.qr-code');
             
@@ -2211,7 +2266,6 @@
                     img.src = canvas.toDataURL('image/png');
                     img.style.width = '100%'; img.style.height = '100%'; img.style.objectFit = 'contain';
                     
-                    // ล้างเนื้อหาเดิมทั้งหมด (ทั้ง canvas และ img ซ่อนที่ไลบรารีแถมมา) ป้องกันรูปเบิ้ลและบีบอัด
                     clonedQrContainers[i].innerHTML = ''; 
                     clonedQrContainers[i].appendChild(img);
                 }
