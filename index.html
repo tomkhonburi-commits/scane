@@ -1345,7 +1345,7 @@
             </div>`).join('');
         }
         
-        async function addActivity() { 
+       async function addActivity() { 
             const clsOpts = DB.classes.map(c=>`<option value="${escapeHTML(String(c.name||'').trim())}">${escapeHTML(String(c.name||'').trim())}</option>`).join('');
             const html = `<div class="mb-3 text-left"><label class="block text-xs font-bold text-slate-500 mb-1">ชื่อวิชา</label><input id="sw-act-name" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-blue-500" placeholder="เช่น คณิตศาสตร์, ลูกเสือ"></div><div class="text-left"><label class="block text-xs font-bold text-slate-500 mb-1">สำหรับชั้นเรียน (ตัวเลือก)</label><select id="sw-act-cls" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-blue-500"><option value="">- ใช้กับทุกชั้นเรียน (ส่วนกลาง) -</option>${clsOpts}</select></div>`;
             const {value} = await Swal.fire({
