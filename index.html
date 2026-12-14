@@ -1218,22 +1218,107 @@
             });
             document.getElementById('workTopicsList').innerHTML = html || '<div class="col-span-full text-center text-sm text-slate-400 py-4">ยังไม่มีงาน/กิจกรรม</div>';
         }
+
         async function addWorkTopic() {
-            if(DB.activities.length === 0) return Swal.fire('ข้อมูลไม่ครบ', 'กรุณาเพิ่มวิชาเรียนก่อนครับ', 'warning'); if(DB.classes.length === 0) return Swal.fire('ข้อมูลไม่ครบ', 'กรุณาเพิ่มชั้นเรียนก่อนครับ', 'warning');
-            const actOpts = DB.activities.map(a=>`<option value="${escapeHTML(a.id)}">${escapeHTML(a.name)}</option>`).join(''); const clsOpts = DB.classes.map(c=>`<option value="${escapeHTML(String(c.name||'').trim())}">${escapeHTML(String(c.name||'').trim())}</option>`).join('');
-            const html = `<div class="text-left mb-3"><label class="block text-xs font-bold text-slate-500 mb-1">เลือกวิชา</label><select id="sw-work-act" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-green-500"><option value="">- เลือกวิชา -</option>${actOpts}</select></div><div class="text-left mb-3"><label class="block text-xs font-bold text-slate-500 mb-1">เลือกชั้นเรียน</label><select id="sw-work-cls" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-green-500"><option value="">- เลือกชั้นเรียน -</option>${clsOpts}</select></div><div class="text-left"><label class="block text-xs font-bold text-slate-500 mb-1">ชื่อชิ้นงาน / กิจกรรม</label><input id="sw-work-topic" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-green-500" placeholder="เช่น ใบงานที่ 1, สมุดจด"></div>`;
+            if(DB.classes.length === 0) return Swal.fire('ข้อมูลไม่ครบ', 'กรุณาเพิ่มชั้นเรียนก่อนครับ', 'warning');
+            
+            const actOpts = DB.activities.map(a=>`<option value="${escapeHTML(a.id)}">${escapeHTML(a.name)}</option>`).join(''); 
+            const clsOpts = DB.classes.map(c=>`<option value="${escapeHTML(String(c.name||'').trim())}">${escapeHTML(String(c.name||'').trim())}</option>`).join('');
+            
+            const html = `
+                <div class="text-left mb-3">
+                    <label class="block text-xs font-bold text-slate-500 mb-1">ประเภทงาน / กิจกรรม</label>
+                    <select id="sw-work-mode" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-green-500 bg-slate-50 font-medium" onchange="toggleWorkModalUI()">
+                        <option value="daily">📅 กิจกรรมรายวัน (เช็คชื่อ)</option>
+                        <option value="work">📝 ชิ้นงาน / การบ้าน (สแกนส่งงาน)</option>
+                    </select>
+                </div>
+                <div id="box-work-act" class="text-left mb-3 hidden">
+                    <label class="block text-xs font-bold text-slate-500 mb-1">เลือกวิชา</label>
+                    <select id="sw-work-act" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-green-500">
+                        <option value="">- เลือกวิชา -</option>
+                        ${actOpts}
+                    </select>
+                </div>
+                <div class="text-left mb-3">
+                    <label class="block text-xs font-bold text-slate-500 mb-1">เลือกชั้นเรียน</label>
+                    <select id="sw-work-cls" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-green-500">
+                        <option value="">-- ทุกชั้นเรียน (ส่วนกลาง) --</option>
+                        ${clsOpts}
+                    </select>
+                </div>
+                <div class="text-left">
+                    <label class="block text-xs font-bold text-slate-500 mb-1">ชื่อชิ้นงาน / กิจกรรม</label>
+                    <input id="sw-work-topic" class="w-full border border-slate-200 rounded-lg p-3 text-sm outline-none focus:border-green-500" placeholder="เช่น เข้าแถวเช้า, โฮมรูม">
+                </div>
+            `;
+
+            window.toggleWorkModalUI = () => {
+                const mode = document.getElementById('sw-work-mode').value;
+                const boxAct = document.getElementById('box-work-act');
+                const clsSel = document.getElementById('sw-work-cls');
+                const topicInp = document.getElementById('sw-work-topic');
+                
+                if (mode === 'daily') {
+                    boxAct.classList.add('hidden');
+                    clsSel.options[0].text = '-- ทุกชั้นเรียน (ส่วนกลาง) --';
+                    topicInp.placeholder = 'เช่น เข้าแถวเช้า, โฮมรูม';
+                } else {
+                    boxAct.classList.remove('hidden');
+                    clsSel.options[0].text = '- เลือกชั้นเรียน -';
+                    topicInp.placeholder = 'เช่น ใบงานที่ 1, สมุดจด';
+                }
+            };
+
             const {value} = await Swal.fire({
-                title: 'สร้างงาน/กิจกรรม', html: html, showCancelButton: true, confirmButtonText: 'สร้าง', cancelButtonText: 'ยกเลิก', confirmButtonColor: '#10b981',
+                title: 'เพิ่มกิจกรรม / ชิ้นงาน', 
+                html: html, 
+                showCancelButton: true, 
+                confirmButtonText: 'บันทึก', 
+                cancelButtonText: 'ยกเลิก', 
+                confirmButtonColor: '#6366f1',
                 preConfirm: () => {
-                    const act = document.getElementById('sw-work-act').value; const cls = document.getElementById('sw-work-cls').value; const topic = document.getElementById('sw-work-topic').value.trim();
-                    if(!act || !cls || !topic) { Swal.showValidationMessage('กรุณากรอกข้อมูลให้ครบถ้วน'); return false; } return {act, cls, topic};
+                    const mode = document.getElementById('sw-work-mode').value;
+                    const act = document.getElementById('sw-work-act').value; 
+                    const cls = document.getElementById('sw-work-cls').value; 
+                    const topic = document.getElementById('sw-work-topic').value.trim();
+                    
+                    if (mode === 'daily') {
+                        if (!topic) { Swal.showValidationMessage('กรุณากรอกชื่อกิจกรรม'); return false; }
+                        return { mode, cls, topic };
+                    } else {
+                        if (!act || !cls || !topic) { Swal.showValidationMessage('กรุณาเลือกวิชา ชั้นเรียน และกรอกชื่อชิ้นงานให้ครบถ้วน'); return false; }
+                        return { mode, act, cls, topic };
+                    }
                 }
             });
+
             if(value) {
-                const key = `${value.act}|${value.topic}|${value.cls}`;
-                if(!DB.works[key]) { DB.works[key] = {}; let payload = {}; payload[key] = DB.works[key]; await save('works', payload); Swal.fire({toast:true, position:'top', icon:'success', title:'สร้างงานสำเร็จ', timer:1500, showConfirmButton:false}); renderWorkTopics(); if (typeof populateDashboardWorkTopics === 'function') populateDashboardWorkTopics(); } else { Swal.fire('ซ้ำ', 'มีชิ้นงานนี้อยู่แล้ว', 'warning'); }
+                if (value.mode === 'daily') {
+                    // สร้างเป็นกิจกรรมรายวันสำหรับเช็คชื่อ (พร้อมระบุห้องเรียนในวงเล็บ)
+                    const finalName = value.cls ? `📅 ${value.topic} [${value.cls}]` : `📅 ${value.topic}`;
+                    await save('activities', [...DB.activities, { id: 'a' + Date.now(), name: finalName }]);
+                    Swal.fire({toast:true, position:'top', icon:'success', title:'เพิ่มกิจกรรมเช็คชื่อสำเร็จ', timer:1500, showConfirmButton:false});
+                } else {
+                    // สร้างเป็นชิ้นงานสำหรับสแกนส่งงานตามเดิม
+                    const key = `${value.act}|${value.topic}|${value.cls}`;
+                    if(!DB.works[key]) { 
+                        DB.works[key] = {}; 
+                        let payload = {}; 
+                        payload[key] = DB.works[key]; 
+                        await save('works', payload); 
+                        Swal.fire({toast:true, position:'top', icon:'success', title:'สร้างชิ้นงานสำเร็จ', timer:1500, showConfirmButton:false}); 
+                        renderWorkTopics(); 
+                        if (typeof populateDashboardWorkTopics === 'function') populateDashboardWorkTopics(); 
+                    } else { 
+                        Swal.fire('ซ้ำ', 'มีชิ้นงานนี้อยู่แล้ว', 'warning'); 
+                    }
+                }
             }
         }
+
+
+        
         async function delWorkTopic(key) {
             Swal.fire({title:'ยืนยันการลบ?', text: "การส่งงานและคะแนนของชิ้นนี้จะถูกลบถาวร!", icon:'warning',showCancelButton:true, confirmButtonColor:'#e11d48'}).then(async r=>{
                 if(r.isConfirmed){ showLoad(true); try { if(supabaseClient) await supabaseClient.from('works').delete().eq('key', key); delete DB.works[key]; renderWorkTopics(); if (typeof populateDashboardWorkTopics === 'function') populateDashboardWorkTopics(); Swal.fire({toast:true, position:'top', icon:'success', title:'ลบสำเร็จ', timer:1500, showConfirmButton:false}); } catch(e) { Swal.fire('Error', e.message, 'error'); } finally { showLoad(false); } }
